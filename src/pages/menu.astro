@@ -1,0 +1,308 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtercreamDivider from '../components/ButtercreamDivider.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { business } from '../data/business';
+import { flavors, fillings, shapes, tiers, servingChart, servingChartNote, addOns } from '../data/menu';
+import { link } from '../lib/link';
+
+const title = 'Flavors & Sizes';
+const description =
+  'Cake flavors, fillings, shapes, tiers, serving sizes, and ordering policy for J.V. Creations custom cakes in Rosenberg, TX.';
+
+const base = flavors.filter((f) => f.upchargeUsd === 0);
+const premium = flavors.filter((f) => f.upchargeUsd === 5);
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="section menu-intro">
+    <div class="container">
+      <p class="eyebrow">Flavors, fillings &amp; sizes</p>
+      <h1>Build your cake</h1>
+      <p class="lead">
+        Pick a flavor, a filling, a shape, and a size. Anything you don&rsquo;t see &mdash; just ask;
+        custom flavors and designs are quoted per request.
+      </p>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- FLAVORS + FILLINGS ------------------------------------------------ -->
+  <section class="section">
+    <div class="container menu-cols">
+      <div class="reveal">
+        <h2>Cake flavors</h2>
+        <ul class="taglist" role="list">
+          {base.map((f) => <li class="tag">{f.name}</li>)}
+          {premium.map((f) => (
+            <li class="tag">{f.name} <span class="tag__up">+${f.upchargeUsd}</span></li>
+          ))}
+          <li class="tag tag--custom">Custom <span class="tag__up">quoted</span></li>
+        </ul>
+        <p class="menu-note">Flavors marked <strong>+$5</strong> carry a small upcharge over the base price.</p>
+      </div>
+
+      <div class="reveal">
+        <h2>Fillings</h2>
+        <ul class="taglist" role="list">
+          {fillings.filter((f) => f !== 'Custom').map((f) => <li class="tag">{f}</li>)}
+          <li class="tag tag--custom">Custom <span class="tag__up">quoted</span></li>
+        </ul>
+        <p class="menu-note">Fresas con crema and dulce de leche mousse are house favorites.</p>
+      </div>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- SHAPES + TIERS + SIZE CHART --------------------------------------- -->
+  <section class="section section--cream-deep" id="sizes">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">Shapes &amp; sizes</p>
+        <h2>How big should it be?</h2>
+        <p class="lead">Cakes come in {shapes.join(', ').toLowerCase()} shapes and up to three tiers. Use the chart to match your headcount.</p>
+      </header>
+
+      <div class="shapes-tiers reveal">
+        <div>
+          <h3 class="mini-h">Shapes</h3>
+          <ul class="taglist" role="list">
+            {shapes.map((s) => <li class="tag">{s}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 class="mini-h">Tiers</h3>
+          <ul class="taglist" role="list">
+            {tiers.map((t) => <li class="tag">{t}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table class="chart">
+          <caption class="visually-hidden">Approximate servings by cake size and number of layers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Size</th>
+              <th scope="col">1 layer</th>
+              <th scope="col">2 layers</th>
+              <th scope="col">3 layers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {servingChart.map((row) => (
+              <tr>
+                <th scope="row">{row.size}</th>
+                <td>{row.layers1}</td>
+                <td>{row.layers2}</td>
+                <td>{row.layers3}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="menu-note">{servingChartNote}</p>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- POLICY ------------------------------------------------------------ -->
+  <section class="section">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">Good to know</p>
+        <h2>Ordering &amp; policy</h2>
+      </header>
+
+      <dl class="policy reveal">
+        <div class="policy__row">
+          <dt>Lead time</dt>
+          <dd>Please order at least {business.ordering.leadTimeDays} days in advance.</dd>
+        </div>
+        <div class="policy__row">
+          <dt>Rush orders</dt>
+          <dd>Less than a week out? Add a ${addOns.rushOrderUsd} rush fee (subject to availability).</dd>
+        </div>
+        <div class="policy__row">
+          <dt>Deposit</dt>
+          <dd>{business.ordering.deposit}.</dd>
+        </div>
+        <div class="policy__row">
+          <dt>Payments</dt>
+          <dd>{business.ordering.payments.join(' and ')}.</dd>
+        </div>
+        <div class="policy__row">
+          <dt>Pickup</dt>
+          <dd>{business.ordering.fulfillment} in {business.location.city} for now, no delivery. Pickup address shared after your deposit is received.</dd>
+        </div>
+        <div class="policy__row">
+          <dt>Also available</dt>
+          <dd>Bake-sale preorders &mdash; ask for group pricing.</dd>
+        </div>
+      </dl>
+
+      <p class="steps__cta reveal">
+        <a class="btn btn--primary" href={link('/custom-orders/')}>Start a custom order</a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .menu-intro h1 {
+    margin-bottom: var(--sp-4);
+  }
+
+  .menu-cols {
+    display: grid;
+    gap: var(--sp-8);
+  }
+  @media (min-width: 760px) {
+    .menu-cols {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-8);
+    }
+  }
+
+  .taglist {
+    list-style: none;
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .tag {
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    padding: var(--sp-2) var(--sp-4);
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .tag--custom {
+    border-style: dashed;
+    color: var(--c-ink-soft);
+  }
+  .tag__up {
+    color: var(--c-rose-deep);
+    font-weight: 700;
+    font-size: var(--fs-xs);
+  }
+  .tag--custom .tag__up {
+    color: var(--c-ink-soft);
+    font-weight: 600;
+  }
+
+  .menu-note {
+    font-size: var(--fs-sm);
+    color: var(--c-ink-soft);
+    margin: 0;
+  }
+
+  .mini-h {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-pine);
+    margin: 0 0 var(--sp-3);
+  }
+  .shapes-tiers {
+    display: grid;
+    gap: var(--sp-6);
+    margin-bottom: var(--sp-7);
+  }
+  @media (min-width: 560px) {
+    .shapes-tiers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ---- Serving chart -------------------------------------------------- */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+  }
+  .chart {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    min-width: 360px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart th,
+  .chart td {
+    padding: var(--sp-3) var(--sp-4);
+    text-align: center;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .chart thead th {
+    background: var(--c-pine);
+    color: var(--c-white);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .chart tbody th[scope='row'] {
+    text-align: left;
+    font-family: var(--font-display);
+    font-weight: 500;
+    background: var(--c-cream-deep);
+  }
+  .chart tbody tr:last-child th,
+  .chart tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .chart tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--c-cream) 50%, var(--c-white));
+  }
+
+  /* ---- Policy --------------------------------------------------------- */
+  .policy {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    max-width: 60ch;
+    border-top: 1px solid var(--c-line);
+  }
+  .policy__row {
+    display: grid;
+    gap: var(--sp-1);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--c-line);
+  }
+  @media (min-width: 560px) {
+    .policy__row {
+      grid-template-columns: 10rem 1fr;
+      gap: var(--sp-5);
+      align-items: baseline;
+    }
+  }
+  .policy dt {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-pine);
+  }
+  .policy dd {
+    margin: 0;
+    color: var(--c-ink);
+  }
+
+  .steps__cta {
+    margin: var(--sp-7) 0 0;
+  }
+</style>

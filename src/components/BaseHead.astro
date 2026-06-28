@@ -1,0 +1,88 @@
+---
+// Full SEO head: title/description, canonical, Open Graph, Twitter card,
+// and LocalBusiness (Bakery) JSON-LD built from business.ts.
+import { business } from '../data/business';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path-relative OG image in /public, e.g. "/og-image.png". */
+  ogImage?: string;
+}
+// BASE is '/jv-creations/' as a project site, '/' once on a root domain.
+const BASE = import.meta.env.BASE_URL;
+const {
+  title = business.name,
+  description = business.shortBlurb,
+  // Files in public/ are NOT auto-prefixed with base - prefix manually so the
+  // absolute OG URL resolves under the subpath (e.g. /jv-creations/og-image.png).
+  ogImage = `${BASE}og-image.png`,
+} = Astro.props;
+
+const pageTitle =
+  title === business.name ? `${business.name} - Custom Cakes in ${business.location.city}` : `${title} - ${business.name}`;
+
+const site = Astro.site ?? new URL('https://bluefiiish.github.io');
+// Astro.url.pathname already includes BASE in build output.
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImageUrl = new URL(ogImage, site).href;
+// Homepage URL = site origin + base (not bare site root).
+const homeUrl = new URL(BASE, site).href;
+
+// LocalBusiness (Bakery) structured data - built only from confirmed facts.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Bakery',
+  name: business.name,
+  description: business.shortBlurb,
+  email: business.contact.email,
+  url: homeUrl,
+  image: ogImageUrl,
+  priceRange: '$$',
+  servesCuisine: 'Cakes',
+  areaServed: business.location.serviceArea,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Rosenberg',
+    addressRegion: 'TX',
+    addressCountry: 'US',
+  },
+  makesOffer: {
+    '@type': 'Offer',
+    itemOffered: {
+      '@type': 'Product',
+      name: 'Custom celebration cakes',
+      description:
+        'Made-to-order vintage buttercream, character, and novelty cakes for birthdays, baby showers, and milestones.',
+    },
+  },
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Mark JS-on before paint so scroll-reveal only hides content when JS can show it again (no-JS = always visible). -->
+<script is:inline>document.documentElement.classList.add('js');</script>
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+<link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+<meta name="theme-color" content="#3d4a3b" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={business.name} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

@@ -1,0 +1,146 @@
+---
+import { Image } from 'astro:assets';
+import { business, emailDisplay, mailtoHref } from '../data/business';
+import emblem from '../assets/logo/emblem_clean.png';
+
+const year = new Date().getFullYear();
+
+// Socials only if non-null (all currently null -> omitted entirely).
+const socials = Object.entries(business.contact.socials).filter(
+  ([, v]) => v != null
+) as [string, string][];
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <Image src={emblem} alt="" height={84} densities={[1, 2]} loading="lazy" class="site-footer__emblem" />
+      <p class="site-footer__name">{business.name}</p>
+      <p class="site-footer__tag">{business.tagline}</p>
+    </div>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__h">Get in touch</h2>
+      <ul class="site-footer__list">
+        <li><a class="site-footer__email" href={mailtoHref}>{emailDisplay}</a></li>
+        <li>{business.location.serviceArea}</li>
+        <li>{business.ordering.fulfillment}</li>
+      </ul>
+      {socials.length > 0 && (
+        <ul class="site-footer__list">
+          {socials.map(([k, v]) => (
+            <li><a href={v} rel="me">{k}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__h">Ordering</h2>
+      <ul class="site-footer__list">
+        <li>Order at least {business.ordering.leadTimeDays} days ahead</li>
+        <li>50% deposit books your date</li>
+        <li>Payments: {business.ordering.payments.join(' & ')}</li>
+      </ul>
+      <p class="site-footer__reopen">Reopening {business.status.reopening.replace(' (exact date TBD)', '')}</p>
+    </div>
+  </div>
+
+  <div class="container site-footer__base">
+    <p class="site-footer__disclosure">{business.cottageFoodDisclosure}</p>
+    <p class="site-footer__copy">&copy; {year} {business.name}. {business.location.city}.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--c-ink);
+    color: var(--c-cream);
+    padding-block: var(--sp-8) var(--sp-6);
+    margin-top: var(--sp-9);
+  }
+  .site-footer a {
+    color: var(--c-cream);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .site-footer a:hover {
+    color: var(--c-white);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--sp-7);
+  }
+  @media (min-width: 720px) {
+    .site-footer__grid {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: var(--sp-6);
+    }
+  }
+
+  .site-footer__emblem {
+    height: 84px;
+    width: auto;
+    /* the emblem art is dark line-work; invert to read on the dark footer */
+    filter: invert(1) brightness(1.6);
+    opacity: 0.92;
+    margin-bottom: var(--sp-3);
+  }
+  .site-footer__name {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    margin: 0 0 var(--sp-1);
+  }
+  .site-footer__tag {
+    color: color-mix(in srgb, var(--c-cream) 78%, transparent);
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .site-footer__h {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-sage-light); /* >=4.5:1 on ink (AA) */
+    margin: 0 0 var(--sp-3);
+  }
+  /* Standalone link target >=24px tall (WCAG target size) */
+  .site-footer__email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding-block: 2px;
+  }
+  .site-footer__list {
+    list-style: none;
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+    display: grid;
+    gap: var(--sp-2);
+    font-size: var(--fs-sm);
+    color: color-mix(in srgb, var(--c-cream) 86%, transparent);
+  }
+  .site-footer__reopen {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-cream);
+  }
+
+  .site-footer__base {
+    margin-top: var(--sp-7);
+    padding-top: var(--sp-5);
+    border-top: 1px solid color-mix(in srgb, var(--c-cream) 22%, transparent);
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .site-footer__disclosure,
+  .site-footer__copy {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: color-mix(in srgb, var(--c-cream) 66%, transparent);
+  }
+</style>

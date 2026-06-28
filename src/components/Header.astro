@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import { business } from '../data/business';
+import { link } from '../lib/link';
+import logo from '../assets/logo/jv_logo_horizontal_cream.png';
+
+const nav = [
+  { href: link('/gallery/'), label: 'Gallery' },
+  { href: link('/menu/'), label: 'Flavors & Sizes' },
+  { href: link('/about/'), label: 'About' },
+];
+
+// Mark the active link (trailing-slash consistent). hrefs already include BASE.
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== link('/') && path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href={link('/')} class="site-header__brand" aria-label={`${business.name} - home`}>
+      <Image src={logo} alt={business.name} height={48} densities={[1, 2]} loading="eager" />
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--primary site-nav__cta" href={link('/custom-orders/')}>Start a custom order</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: color-mix(in srgb, var(--c-cream) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .site-header__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    padding-block: var(--sp-3);
+  }
+  .site-header__brand {
+    display: inline-flex;
+    line-height: 0;
+    text-decoration: none;
+  }
+  .site-header__brand img {
+    height: 40px;
+    width: auto;
+  }
+
+  .site-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+  }
+  .site-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2) var(--sp-5);
+  }
+  .site-nav__list a {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.04em;
+    color: var(--c-ink);
+    text-decoration: none;
+    padding: var(--sp-2) var(--sp-1);
+    border-bottom: 2px solid transparent;
+  }
+  .site-nav__list a:hover {
+    color: var(--c-pine);
+  }
+  .site-nav__list a[aria-current='page'] {
+    color: var(--c-pine);
+    border-bottom-color: var(--c-pine);
+  }
+
+  /* The header CTA is redundant with the mobile action bar - hide it on small screens */
+  .site-nav__cta {
+    display: none;
+  }
+
+  @media (min-width: 880px) {
+    .site-header__inner {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-block: var(--sp-4);
+    }
+    .site-header__brand img {
+      height: 50px;
+    }
+    .site-nav {
+      flex-direction: row;
+      width: auto;
+      gap: var(--sp-6);
+    }
+    .site-nav__list {
+      flex-wrap: nowrap;
+      gap: var(--sp-6);
+    }
+    .site-nav__list a {
+      font-size: var(--fs-base);
+    }
+    .site-nav__cta {
+      display: inline-flex;
+      padding: 0.7rem 1.25rem;
+      min-height: 44px;
+      font-size: var(--fs-sm);
+    }
+  }
+</style>

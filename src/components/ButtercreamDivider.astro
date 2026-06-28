@@ -1,0 +1,168 @@
+---
+// SIGNATURE DEVICE - "Served, not just shown".
+// A hand-piped buttercream scallop-and-pearl border, drawn from Jazmine's real
+// lambeth piping: a shell-scallop top edge, sage swags hanging between rosettes,
+// and a pearl string following each swag. Drawn as a seamless repeating SVG
+// pattern (full-bleed, no JS), piping in once on load via stroke-dashoffset.
+//
+// Reuse it as the hero edge AND the section divider throughout.
+
+interface Props {
+  /** Flip vertically so the scallops point up (use under a section, hanging into the next). */
+  flip?: boolean;
+  /** Decorative only - it is announced to no one. */
+  class?: string;
+  /** Disable the draw-in (e.g. very far below the fold). */
+  static?: boolean;
+}
+const { flip = false, class: className = '', static: noAnim = false } = Astro.props;
+
+// Unique ids so multiple dividers on one page never collide.
+const uid = 'bcd-' + Math.random().toString(36).slice(2, 9);
+const patternId = `${uid}-tile`;
+
+const cls = [
+  'bcd',
+  flip ? 'bcd--flip' : '',
+  noAnim ? 'bcd--static' : '',
+  className,
+].filter(Boolean).join(' ');
+---
+
+<div class={cls} aria-hidden="true" role="presentation">
+  <svg width="100%" height="48" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <pattern id={patternId} width="120" height="48" patternUnits="userSpaceOnUse">
+        <!-- Shell-scallop top edge: a row of small piped shells -->
+        <path
+          class="bcd-shell"
+          d="M0 9 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0"
+          fill="none"
+        />
+        <!-- Swag: dips at the tile edges, peaks under the centre rosette -->
+        <path
+          class="bcd-swag"
+          d="M0 34 Q 30 34 60 15 Q 90 34 120 34"
+          fill="none"
+        />
+        <!-- Pearl string following the swag -->
+        <g class="bcd-pearls">
+          <circle cx="15" cy="32.8" r="1.7" />
+          <circle cx="30" cy="29" r="1.7" />
+          <circle cx="45" cy="22.8" r="1.7" />
+          <circle cx="75" cy="22.8" r="1.7" />
+          <circle cx="90" cy="29" r="1.7" />
+          <circle cx="105" cy="32.8" r="1.7" />
+        </g>
+        <!-- Rosette at the swag peak -->
+        <g class="bcd-rosette">
+          <circle cx="60" cy="13" r="5.2" />
+          <circle cx="60" cy="13" r="3" />
+          <circle cx="60" cy="13" r="1.3" />
+        </g>
+      </pattern>
+    </defs>
+    <rect width="1200" height="48" fill={`url(#${patternId})`} />
+  </svg>
+</div>
+
+<style>
+  .bcd {
+    --bcd-h: 44px;
+    display: block;
+    width: 100%;
+    height: var(--bcd-h);
+    line-height: 0;
+    overflow: hidden;
+    color: var(--c-sage);
+  }
+  .bcd svg {
+    height: var(--bcd-h);
+    display: block;
+  }
+  .bcd--flip svg {
+    transform: scaleY(-1);
+  }
+
+  /* The piped lines */
+  .bcd-shell {
+    stroke: var(--c-ink-soft);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+  .bcd-swag {
+    stroke: var(--c-sage);
+    stroke-width: 2.1;
+    stroke-linecap: round;
+  }
+  .bcd-pearls circle {
+    fill: var(--c-mat);
+    stroke: var(--c-sage);
+    stroke-width: 0.9;
+  }
+  .bcd-rosette circle {
+    fill: none;
+    stroke: var(--c-rose);
+    stroke-width: 1.4;
+  }
+  .bcd-rosette circle:last-child {
+    fill: var(--c-rose);
+    stroke: none;
+  }
+
+  /* Draw-in once on load */
+  .bcd-shell,
+  .bcd-swag {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: bcd-draw 1.1s ease forwards;
+  }
+  .bcd-swag {
+    animation-delay: 0.15s;
+  }
+  .bcd-pearls circle,
+  .bcd-rosette circle {
+    opacity: 0;
+    animation: bcd-pop 0.5s ease forwards;
+    animation-delay: 0.9s;
+  }
+
+  @keyframes bcd-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes bcd-pop {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Already-drawn variant + reduced motion: show the finished piping immediately */
+  .bcd--static .bcd-shell,
+  .bcd--static .bcd-swag {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .bcd--static .bcd-pearls circle,
+  .bcd--static .bcd-rosette circle {
+    opacity: 1;
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bcd-shell,
+    .bcd-swag {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+    .bcd-pearls circle,
+    .bcd-rosette circle {
+      opacity: 1;
+      animation: none;
+    }
+  }
+</style>

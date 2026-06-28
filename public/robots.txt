@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bluefiiish.github.io/jv-creations/sitemap-index.xml

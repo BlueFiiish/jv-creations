@@ -1,0 +1,54 @@
+---
+// Sticky bottom bar, mobile only. global.css reserves 72px of bottom padding.
+import { mailtoHref } from '../data/business';
+import { link } from '../lib/link';
+---
+
+<nav class="action-bar" aria-label="Quick actions">
+  <a class="action-bar__btn action-bar__btn--primary" href={link('/custom-orders/')}>Custom order</a>
+  <a class="action-bar__btn action-bar__btn--ghost" href={mailtoHref}>Email</a>
+</nav>
+
+<style>
+  .action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120;
+    display: flex;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    background: color-mix(in srgb, var(--c-cream) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--c-line);
+  }
+  .action-bar__btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    border: 2px solid transparent;
+  }
+  .action-bar__btn--primary {
+    background: var(--c-pine);
+    color: var(--c-white);
+  }
+  .action-bar__btn--ghost {
+    background: transparent;
+    color: var(--c-ink);
+    border-color: var(--c-ink);
+  }
+
+  @media (min-width: 880px) {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>

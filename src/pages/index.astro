@@ -1,0 +1,502 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtercreamDivider from '../components/ButtercreamDivider.astro';
+import CakeCard from '../components/CakeCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { business } from '../data/business';
+import { gallery } from '../data/gallery';
+import { flavors, fillings } from '../data/menu';
+import { imageForSlug } from '../lib/galleryImages';
+import { link } from '../lib/link';
+
+const reopening = business.status.reopening.replace(' (exact date TBD)', '');
+
+const heroImg = imageForSlug('ivory-rosette-pearls');
+
+const featuredSlugs = ['pink-vintage-lambeth', 'vintage-pink-heart', 'cinnamoroll', 'sweet-sixteen-brianna'];
+const featured = featuredSlugs
+  .map((s) => gallery.find((g) => g.slug === s)!)
+  .filter(Boolean);
+
+const teaserSlugs = [
+  'winnie-the-pooh-oh-baby',
+  'cow-print-first-birthday',
+  'harry-potter',
+  'dr-pepper-heart',
+  'unicorn-mila',
+  'just-married-heart',
+];
+const teaser = teaserSlugs.map((s) => gallery.find((g) => g.slug === s)!).filter(Boolean);
+
+const flavorNames = flavors.filter((f) => f.name !== 'Custom').map((f) => f.name);
+const fillingNames = fillings.filter((f) => f !== 'Custom');
+---
+
+<BaseLayout>
+  <!-- HERO -------------------------------------------------------------- -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Rosenberg &middot; Fort Bend &middot; Greater Houston</p>
+        <h1 class="hero__title">Every celebration deserves a centerpiece.</h1>
+        <p class="lead hero__lead">{business.shortBlurb}</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary hero__start" href={link('/custom-orders/')}>Start a custom order</a>
+          <a class="btn btn--secondary" href={link('/gallery/')}>Browse the gallery</a>
+        </div>
+      </div>
+
+      <!-- "Served, not just shown": the cake on its stand -->
+      <figure class="hero__stand">
+        <div class="hero__cake cake-mat">
+          <Image
+            src={heroImg}
+            alt="Ivory buttercream cake with hand-piped rosettes, pearl swags, and sage-green leaves"
+            widths={[360, 540, 720]}
+            sizes="(min-width: 880px) 440px, 80vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <svg class="hero__pedestal" viewBox="0 0 320 150" aria-hidden="true" focusable="false">
+          <ellipse class="ped-shadow" cx="160" cy="138" rx="120" ry="11" />
+          <!-- plate -->
+          <path class="ped-line" d="M28 30 Q160 6 292 30 Q160 58 28 30 Z" fill="var(--c-mat)" />
+          <path class="ped-line" d="M40 36 Q160 56 280 36" fill="none" />
+          <!-- stem -->
+          <path class="ped-line" d="M132 44 C126 78 120 92 104 120 L216 120 C200 92 194 78 188 44"
+            fill="var(--c-mat)" />
+          <!-- foot -->
+          <ellipse class="ped-line" cx="160" cy="122" rx="64" ry="12" fill="var(--c-mat)" />
+          <path class="ped-line" d="M104 124 Q160 138 216 124" fill="none" />
+        </svg>
+      </figure>
+
+      <p class="hero__reopen">
+        <span class="hero__reopen-dot" aria-hidden="true"></span>
+        Reopening {reopening} &mdash; send your inquiry now and I&rsquo;ll get back to you.
+      </p>
+    </div>
+    <ButtercreamDivider />
+  </section>
+
+  <!-- FEATURED ---------------------------------------------------------- -->
+  <section class="section">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">Recent work</p>
+        <h2>A few from the display case</h2>
+        <p class="lead">Vintage lambeth piping is the signature. Rosettes, swags, pearls, and bows, all piped by hand.</p>
+      </header>
+      <ul class="card-strip" role="list">
+        {featured.map((c) => (
+          <li>
+            <CakeCard img={imageForSlug(c.slug)} title={c.title} note={c.note} tags={c.tags} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- HOW IT WORKS ------------------------------------------------------ -->
+  <section class="section section--cream-deep">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">How custom orders work</p>
+        <h2>Three steps from idea to celebration</h2>
+      </header>
+
+      <ol class="steps" role="list">
+        <li class="step reveal">
+          <span class="step__num">1</span>
+          <h3 class="step__h">Send your inquiry</h3>
+          <p class="step__p">
+            Tell me your cake shape, headcount, pickup date, color theme, and any inspo photos.
+            Order at least {business.ordering.leadTimeDays} days ahead. Under a week adds a
+            ${business.ordering.rushFeeUsd} rush fee.
+          </p>
+        </li>
+        <li class="step reveal">
+          <span class="step__num">2</span>
+          <h3 class="step__h">Get your quote</h3>
+          <p class="step__p">
+            I&rsquo;ll reply with a price and the design plan. A 50% deposit books your date; the
+            balance is due any time before pickup.
+          </p>
+        </li>
+        <li class="step reveal">
+          <span class="step__num">3</span>
+          <h3 class="step__h">Pick up your cake</h3>
+          <p class="step__p">
+            Pay by {business.ordering.payments.join(' or ')} and collect your finished cake in
+            {' '}{business.location.city}. {business.ordering.fulfillment} for now.
+          </p>
+        </li>
+      </ol>
+
+      <p class="steps__cta reveal">
+        <a class="btn btn--primary" href={link('/custom-orders/')}>Start a custom order</a>
+      </p>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- FLAVORS TEASER ---------------------------------------------------- -->
+  <section class="section">
+    <div class="container flavors-teaser">
+      <div class="flavors-teaser__copy reveal">
+        <p class="eyebrow">Flavors &amp; fillings</p>
+        <h2>Made to taste, not just to look at</h2>
+        <p class="lead">
+          From classic vanilla to tres leches and fresas con crema &mdash; pick a cake flavor and a
+          filling, or ask for something custom.
+        </p>
+        <p><a class="link-arrow" href={link('/menu/')}>See all flavors, fillings &amp; sizes &rarr;</a></p>
+      </div>
+      <div class="flavors-teaser__chips reveal">
+        <h3 class="chips__label">Cake flavors</h3>
+        <ul class="chips" role="list">
+          {flavorNames.map((f) => <li class="chip">{f}</li>)}
+        </ul>
+        <h3 class="chips__label">Fillings</h3>
+        <ul class="chips" role="list">
+          {fillingNames.slice(0, 6).map((f) => <li class="chip chip--soft">{f}</li>)}
+          <li class="chip chip--more">+ more</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <!-- GALLERY TEASER ---------------------------------------------------- -->
+  <section class="section section--cream-deep">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">The gallery</p>
+        <h2>From pastel-cute to boldly themed</h2>
+        <p class="lead">Character cakes, baby showers, milestones, novelty, and weddings &mdash; one baker, a wide range.</p>
+      </header>
+      <ul class="gallery-grid" role="list">
+        {teaser.map((c) => (
+          <li>
+            <CakeCard img={imageForSlug(c.slug)} title={c.title} note={c.note} tags={c.tags} />
+          </li>
+        ))}
+      </ul>
+      <p class="steps__cta reveal">
+        <a class="btn btn--secondary" href={link('/gallery/')}>See all {gallery.length} cakes</a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* ---- Hero ------------------------------------------------------------ */
+  .hero {
+    background:
+      radial-gradient(120% 80% at 80% 0%, var(--c-wash-mint) 0%, transparent 55%),
+      var(--c-cream);
+  }
+  .hero__inner {
+    display: grid;
+    gap: var(--sp-5);
+    padding-block: var(--sp-6) var(--sp-6);
+  }
+  .hero__title {
+    margin-bottom: var(--sp-4);
+    max-width: 12ch;
+    /* Lower the floor a step on small screens so the cake-on-stand peeks above
+       the fold at 375px (T2). Desktop size is restored in the 880px query. */
+    font-size: clamp(2rem, 1.15rem + 4vw, 3rem);
+  }
+  .hero__lead {
+    margin-bottom: var(--sp-5);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+  }
+  .hero__reopen {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: var(--sp-5) 0 0;
+    padding: var(--sp-2) var(--sp-4);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    color: var(--c-ink-soft);
+    max-width: max-content;
+  }
+  .hero__reopen-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-rose);
+    flex: none;
+  }
+
+  /* The cake on its stand */
+  .hero__stand {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 440px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .hero__cake {
+    width: 86%;
+    max-width: 360px;
+    position: relative;
+    z-index: 1;
+  }
+  /* Tighten the hero crop so the held silver board + wrist at the bottom of the
+     phone shot fall outside the frame; the elegant rosette top leads (T1). */
+  .hero__cake :global(img) {
+    object-position: center top;
+  }
+  /* Seat the cake ON the stand: the plate overlaps the cake's base (no float gap)
+     and sits a touch in front so it cradles the mat's lower corners (T1). */
+  .hero__pedestal {
+    width: 100%;
+    height: auto;
+    margin-top: -48px;
+    position: relative;
+    z-index: 2;
+  }
+  .ped-line {
+    stroke: var(--c-ink-soft);
+    stroke-width: 3; /* P7: confident brand device, still subordinate to the cake */
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .ped-shadow {
+    fill: rgba(43, 42, 39, 0.12);
+  }
+
+  /* P1 + T2: mobile-only hero. Demote the in-hero primary to an outline (only one
+     solid-pine primary per viewport, the sticky bar keeps the solid) and tighten
+     the vertical rhythm so the top of the cake-on-stand peeks above the fold. */
+  @media (max-width: 879px) {
+    .hero__start {
+      background: transparent;
+      color: var(--c-ink);
+      border-color: var(--c-ink);
+    }
+    .hero__start:hover {
+      background: var(--c-ink);
+      color: var(--c-white);
+    }
+    .hero__inner {
+      padding-block: var(--sp-4) var(--sp-5);
+      gap: var(--sp-4);
+    }
+    .hero__title {
+      max-width: none; /* wrap to fewer, fuller lines on mobile */
+      margin-bottom: var(--sp-3);
+      font-size: clamp(1.9rem, 1.15rem + 3.8vw, 3rem);
+    }
+    .hero__lead {
+      font-size: var(--fs-base);
+      margin-bottom: var(--sp-4);
+      /* Trim the lead to ~2 lines on mobile so the cake clears the fold; the full
+         text still shows on desktop and in the meta description. */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hero__stand {
+      max-width: 320px;
+    }
+    .hero__reopen {
+      margin-top: var(--sp-5);
+    }
+  }
+
+  @media (min-width: 880px) {
+    .hero__inner {
+      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-areas:
+        'copy stand'
+        'reopen stand';
+      align-items: center;
+      column-gap: var(--sp-8);
+      row-gap: var(--sp-5);
+      padding-block: var(--sp-9);
+    }
+    .hero__title {
+      font-size: var(--fs-2xl);
+    }
+    .hero__copy {
+      grid-area: copy;
+    }
+    .hero__stand {
+      grid-area: stand;
+      align-self: center;
+    }
+    .hero__reopen {
+      grid-area: reopen;
+      margin-top: 0;
+      align-self: start;
+    }
+  }
+
+  /* ---- Section headers ------------------------------------------------- */
+  .sec-head {
+    max-width: var(--maxw-prose);
+    margin-bottom: var(--sp-6);
+  }
+  .sec-head h2 {
+    margin-bottom: var(--sp-3);
+  }
+  .sec-head .lead {
+    margin-bottom: 0;
+  }
+
+  /* ---- Card strip (featured) ------------------------------------------ */
+  .card-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-5);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 720px) {
+    .card-strip {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-4);
+    }
+  }
+
+  /* ---- Steps ---------------------------------------------------------- */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-6);
+    counter-reset: step;
+  }
+  @media (min-width: 760px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-7);
+    }
+  }
+  .step {
+    position: relative;
+    padding-top: var(--sp-2);
+    border-top: 2px solid var(--c-line);
+  }
+  .step__num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.4rem);
+    line-height: 1;
+    color: var(--c-sage);
+    margin-bottom: var(--sp-2);
+  }
+  .step__h {
+    margin-bottom: var(--sp-2);
+  }
+  .step__p {
+    color: var(--c-ink-soft);
+    margin: 0;
+    font-size: var(--fs-base);
+  }
+  .steps__cta {
+    margin: var(--sp-7) 0 0;
+  }
+
+  /* ---- Flavors teaser ------------------------------------------------- */
+  .flavors-teaser {
+    display: grid;
+    gap: var(--sp-7);
+  }
+  @media (min-width: 820px) {
+    .flavors-teaser {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-8);
+      align-items: center;
+    }
+  }
+  .chips__label {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-pine);
+    margin: 0 0 var(--sp-3);
+  }
+  .chips {
+    list-style: none;
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .chips:last-child {
+    margin-bottom: 0;
+  }
+  .chip {
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    padding: var(--sp-2) var(--sp-4);
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .chip--soft {
+    background: var(--c-wash-mint);
+    border-color: transparent;
+  }
+  .chip--more {
+    background: transparent;
+    border-style: dashed;
+    color: var(--c-ink-soft);
+  }
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px; /* A2: standalone link target >=24px tall */
+    padding-block: var(--sp-1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .link-arrow:hover {
+    text-decoration: underline;
+  }
+
+  /* ---- Gallery grid --------------------------------------------------- */
+  .gallery-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-5);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 720px) {
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

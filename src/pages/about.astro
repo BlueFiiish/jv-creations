@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtercreamDivider from '../components/ButtercreamDivider.astro';
+import CakeCard from '../components/CakeCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { business } from '../data/business';
+import { gallery } from '../data/gallery';
+import { imageForSlug } from '../lib/galleryImages';
+import { link } from '../lib/link';
+
+const title = 'About';
+const description =
+  'J.V. Creations is a home-based custom cake baker in Rosenberg, TX, serving Fort Bend and Greater Houston - vintage buttercream, character, and novelty cakes made to order.';
+
+const reopening = business.status.reopening.replace(' (exact date TBD)', '');
+
+const aboutSlugs = ['pink-vintage-lambeth', 'shrek-beware-ogre', 'rip-30-black-heart'];
+const aboutCakes = aboutSlugs.map((s) => gallery.find((g) => g.slug === s)!).filter(Boolean);
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="section about-intro">
+    <div class="container">
+      <div class="about-intro__inner">
+        <p class="eyebrow">About</p>
+        <h1>Hi, I&rsquo;m Jazmine.</h1>
+        <p class="lead">
+          I&rsquo;m a custom cake baker in {business.location.city}, making made-to-order cakes for
+          birthdays, baby showers, and every reason to celebrate across
+          {' '}{business.location.serviceArea}.
+        </p>
+        <p>
+          Every cake is built to order from your theme, your colors, and your date. Nothing off a
+          shelf. And every photo on this site is a real cake I&rsquo;ve made, not stock imagery.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <section class="section">
+    <div class="container">
+      <header class="sec-head reveal">
+        <p class="eyebrow">What I make</p>
+        <h2>One baker, a wide range</h2>
+      </header>
+
+      <div class="about-cols">
+        <div class="about-text reveal">
+          <h3>Vintage buttercream is my signature</h3>
+          <p>
+            Hand-piped lambeth work: rosettes, swags, pearls, and bows. Think the
+            <a href={link('/gallery/')}>pink vintage heart</a>, the ivory rosette-and-pearl cakes, and the
+            mint-and-pink Cinnamoroll tier. It&rsquo;s the style I love most.
+          </p>
+
+          <h3>Character &amp; themed cakes</h3>
+          <p>
+            Winnie the Pooh, Stitch, Dragon Ball Z, Harry Potter, unicorns, farm animals, cow print
+            &mdash; sculpted toppers, edible images, and fondant details for the birthday kid (or
+            grown-up) who knows exactly what they want.
+          </p>
+
+          <h3>Novelty &amp; a little humor</h3>
+          <p>
+            An all-black &ldquo;RIP 30&rdquo; lambeth heart, a Dr Pepper cake with the edible logo,
+            a &ldquo;Beware Ogre&rdquo; Shrek cake &mdash; if it makes the table laugh, I&rsquo;m in.
+          </p>
+        </div>
+
+        <ul class="about-cakes" role="list">
+          {aboutCakes.map((c) => (
+            <li>
+              <CakeCard img={imageForSlug(c.slug)} title={c.title} note={c.note} tags={c.tags} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <section class="section section--cream-deep">
+    <div class="container about-how">
+      <div class="reveal">
+        <h2>How ordering works</h2>
+        <p>
+          Send me an inquiry with your cake shape, headcount, pickup date, and color theme. Inspo
+          photos are welcome. I&rsquo;ll reply with a quote. A 50% deposit books your date, and
+          the balance is due before pickup. I take {business.ordering.payments.join(' and ')}, and
+          everything is {business.ordering.fulfillment.toLowerCase()} in {business.location.city} for now.
+        </p>
+        <p>
+          Please give me at least {business.ordering.leadTimeDays} days&rsquo; notice when you can &mdash;
+          the more lead time, the more I can do with your design.
+        </p>
+        <p class="about-cottage">{business.cottageFoodDisclosure}</p>
+        <p class="about-reopen">
+          <strong>Reopening {reopening}.</strong> Inquiries are always welcome &mdash; send yours and
+          I&rsquo;ll be in touch.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .about-intro__inner {
+    max-width: var(--maxw-prose);
+  }
+  .about-intro h1 {
+    margin-bottom: var(--sp-4);
+  }
+
+  .about-cols {
+    display: grid;
+    gap: var(--sp-7);
+  }
+  @media (min-width: 880px) {
+    .about-cols {
+      grid-template-columns: 1fr 0.9fr;
+      gap: var(--sp-8);
+      align-items: start;
+    }
+  }
+  .about-text h3 {
+    margin-top: var(--sp-6);
+    margin-bottom: var(--sp-2);
+  }
+  .about-text h3:first-child {
+    margin-top: 0;
+  }
+  .about-text p {
+    color: var(--c-ink-soft);
+    max-width: var(--maxw-prose);
+  }
+
+  .about-cakes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-5);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 880px) {
+    .about-cakes {
+      grid-template-columns: 1fr;
+    }
+    .about-cakes :global(.cake-card:nth-child(n + 2)) {
+      display: none;
+    }
+  }
+  @media (min-width: 1080px) {
+    .about-cakes {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about-cakes :global(.cake-card:nth-child(n + 2)) {
+      display: flex;
+    }
+    .about-cakes :global(li:nth-child(3)) {
+      grid-column: 1 / -1;
+      max-width: 50%;
+    }
+  }
+
+  .about-how {
+    max-width: var(--maxw-prose);
+  }
+  .about-cottage {
+    font-size: var(--fs-sm);
+    color: var(--c-ink-soft);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--c-line);
+  }
+  .about-reopen {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,381 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtercreamDivider from '../components/ButtercreamDivider.astro';
+import { business, emailDisplay, mailtoHref } from '../data/business';
+import { orderForm, orderFormIntro } from '../data/order-form';
+import { flavors, fillings } from '../data/menu';
+import { link } from '../lib/link';
+
+const title = 'Custom Orders';
+const description =
+  'Request a custom cake from J.V. Creations in Rosenberg, TX. Tell Jazmine your shape, size, flavor, theme, and date for a quote. Pickup only; 50% deposit books your date.';
+
+const reopening = business.status.reopening.replace(' (exact date TBD)', '');
+
+// Populate flavor/filling selects from the real menu (override the data stubs).
+const flavorOptions = flavors.map((f) =>
+  f.name === 'Custom' ? 'Custom (quoted)' : f.upchargeUsd === 5 ? `${f.name} (+$5)` : f.name
+);
+const fillingOptions = [...fillings];
+
+function optionsFor(name: string, fallback?: readonly string[]): readonly string[] {
+  if (name === 'flavor') return flavorOptions;
+  if (name === 'filling') return fillingOptions;
+  return fallback ?? [];
+}
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="section order-intro">
+    <div class="container">
+      <div class="order-intro__inner">
+      <p class="eyebrow">Start a custom order</p>
+      <h1>Let&rsquo;s plan your cake</h1>
+      <p class="lead">{orderFormIntro}</p>
+      <p class="order-reopen">
+        <span class="order-reopen__dot" aria-hidden="true"></span>
+        Currently reopening {reopening}. Send your inquiry anytime &mdash; I&rsquo;ll reply with a quote
+        and your date as soon as I&rsquo;m booking again.
+      </p>
+      </div>
+    </div>
+  </section>
+
+  <ButtercreamDivider />
+
+  <section class="section">
+    <div class="container order-layout">
+      <!-- The form -->
+      <div class="order-form-wrap">
+        <!-- Inline success panel (shown after a successful JS submit) -->
+        <div class="form-success" id="form-success" hidden role="status" tabindex="-1">
+          <h2>Thank you &mdash; your inquiry is in!</h2>
+          <p>
+            I&rsquo;ll get back to you by email with a quote and next steps. If it&rsquo;s urgent you
+            can also reach me at <a href={mailtoHref}>{emailDisplay}</a>.
+          </p>
+        </div>
+
+        <p class="form-quick-email">
+          Not ready for all the details? Just email me at
+          {' '}<a href={mailtoHref}>{emailDisplay}</a>.
+        </p>
+
+        <form
+          id="order-form"
+          class="order-form"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          enctype="multipart/form-data"
+        >
+          {/* TODO (Jazmine/Josia): replace with the real Web3Forms access key from web3forms.com */}
+          <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+          <input type="hidden" name="subject" value="New custom cake inquiry - J.V. Creations" />
+          <input type="hidden" name="from_name" value="J.V. Creations website" />
+          {/* Honeypot - bots fill this; humans never see it */}
+          <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <p class="form-required-note"><span class="req" aria-hidden="true">*</span> Required</p>
+
+          <div class="form-grid">
+            {orderForm.map((field) => {
+              const id = `f-${field.name}`;
+              const describedBy = field.help ? `${id}-help` : undefined;
+              const isWide = field.type === 'textarea' || field.type === 'file';
+              return (
+                <div class={`field${isWide ? ' field--wide' : ''}`}>
+                  <label for={id}>
+                    {field.label}
+                    {field.required && <span class="req" aria-hidden="true">*</span>}
+                  </label>
+
+                  {field.type === 'select' ? (
+                    <select id={id} name={field.name} required={field.required} aria-describedby={describedBy}>
+                      <option value="" disabled selected>Choose one&hellip;</option>
+                      {optionsFor(field.name, field.options).map((opt) => (
+                        <option value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : field.type === 'textarea' ? (
+                    <textarea id={id} name={field.name} rows="4" required={field.required} aria-describedby={describedBy}></textarea>
+                  ) : field.type === 'file' ? (
+                    <input
+                      id={id}
+                      name={field.name}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      required={field.required}
+                      aria-describedby={describedBy}
+                    />
+                  ) : (
+                    <input
+                      id={id}
+                      name={field.name}
+                      type={field.type}
+                      required={field.required}
+                      aria-describedby={describedBy}
+                      min={field.type === 'number' ? '1' : undefined}
+                    />
+                  )}
+
+                  {field.help && <p class="field__help" id={describedBy}>{field.help}</p>}
+                </div>
+              );
+            })}
+          </div>
+
+          <button type="submit" class="btn btn--primary order-form__submit">Send my inquiry</button>
+          <p class="form-error" id="form-error" hidden role="alert">
+            Something went wrong sending the form. Please email
+            <a href={mailtoHref}>{emailDisplay}</a> instead.
+          </p>
+        </form>
+      </div>
+
+      <!-- Aside: deposit + payment + how it works -->
+      <aside class="order-aside">
+        <div class="order-aside__card">
+          <h2>Before you send</h2>
+          <ul class="order-aside__list">
+            <li><strong>Lead time:</strong> at least {business.ordering.leadTimeDays} days, please. Under a week adds a ${business.ordering.rushFeeUsd} rush fee.</li>
+            <li><strong>Deposit:</strong> {business.ordering.deposit}.</li>
+            <li><strong>Payments:</strong> {business.ordering.payments.join(' and ')}.</li>
+            <li><strong>Pickup:</strong> {business.ordering.fulfillment} in {business.location.city}. Pickup address shared after your deposit is received.</li>
+          </ul>
+          <p class="order-aside__hint">
+            Not sure on size? <a href={link('/menu/#sizes')}>Check the serving chart</a>. Want ideas?
+            <a href={link('/gallery/')}>Browse the gallery</a>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('order-form') as HTMLFormElement | null;
+  const success = document.getElementById('form-success');
+  const errorEl = document.getElementById('form-error');
+
+  if (form && success && errorEl) {
+    form.addEventListener('submit', async (e) => {
+      // Progressive enhancement: AJAX submit so the visitor stays on the page.
+      // If anything throws, the catch lets the native POST fallback message show.
+      e.preventDefault();
+      errorEl.hidden = true;
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+      }
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success !== false) {
+          form.hidden = true;
+          success.hidden = false;
+          // Move focus to the confirmation so keyboard/SR users aren't stranded.
+          success.focus();
+          success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        throw new Error('submit failed');
+      } catch {
+        errorEl.hidden = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send my inquiry';
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .order-intro__inner {
+    max-width: var(--maxw-prose);
+  }
+  .order-intro h1 {
+    margin-bottom: var(--sp-4);
+  }
+  .order-reopen {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    margin: var(--sp-5) 0 0;
+    padding: var(--sp-4) var(--sp-5);
+    background: var(--c-wash-butter);
+    border-radius: var(--radius);
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .order-reopen__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-rose);
+    margin-top: 0.45em;
+    flex: none;
+  }
+
+  .order-layout {
+    display: grid;
+    gap: var(--sp-7);
+  }
+  @media (min-width: 900px) {
+    .order-layout {
+      grid-template-columns: 1.6fr 1fr;
+      gap: var(--sp-8);
+      align-items: start;
+    }
+  }
+
+  .form-quick-email {
+    margin: 0 0 var(--sp-6);
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--c-mat);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .form-quick-email a {
+    font-weight: 600;
+  }
+
+  .form-required-note {
+    font-size: var(--fs-sm);
+    color: var(--c-ink-soft);
+    margin: 0 0 var(--sp-5);
+  }
+  .req {
+    color: var(--c-rose-deep);
+    margin-left: 2px;
+    font-weight: 700;
+  }
+
+  .form-grid {
+    display: grid;
+    gap: var(--sp-5);
+  }
+  @media (min-width: 560px) {
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .field label {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    color: var(--c-ink);
+    background: var(--c-white);
+    border: 1px solid var(--c-border-field);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem;
+    min-height: 48px;
+    width: 100%;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 110px;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--c-placeholder);
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: 3px solid var(--c-pine);
+    outline-offset: 1px;
+    border-color: var(--c-pine);
+  }
+  .field input[type='file'] {
+    padding: 0.55rem 0.6rem;
+    background: var(--c-mat);
+  }
+  .field__help {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--c-ink-soft);
+  }
+
+  .order-form__submit {
+    margin-top: var(--sp-6);
+    width: 100%;
+  }
+  @media (min-width: 560px) {
+    .order-form__submit {
+      width: auto;
+    }
+  }
+
+  .form-error {
+    margin: var(--sp-4) 0 0;
+    color: var(--c-rose-deep);
+    font-size: var(--fs-sm);
+  }
+  .form-error a {
+    color: var(--c-rose-deep);
+  }
+
+  .form-success {
+    background: var(--c-wash-mint);
+    border-radius: var(--radius);
+    padding: var(--sp-6);
+  }
+  .form-success h2 {
+    margin-bottom: var(--sp-3);
+  }
+  .form-success p {
+    margin: 0;
+  }
+
+  /* ---- Aside ---------------------------------------------------------- */
+  .order-aside__card {
+    background: var(--c-cream-deep);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    padding: var(--sp-6);
+    position: sticky;
+    top: 7rem;
+  }
+  .order-aside__card h2 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--sp-4);
+  }
+  .order-aside__list {
+    list-style: none;
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+    display: grid;
+    gap: var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--c-ink);
+  }
+  .order-aside__list strong {
+    color: var(--c-pine);
+  }
+  .order-aside__hint {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--c-ink-soft);
+  }
+</style>

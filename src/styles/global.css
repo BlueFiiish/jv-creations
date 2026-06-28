@@ -1,0 +1,365 @@
+/* ===========================================================================
+   J.V. Creations - Design tokens + base styles
+   Direction A "The Cake Stand": elegant cream/sage gallery, cakes are the color.
+   Signature: hand-piped buttercream scallop border. Concept LOCKED 2026-06-28.
+   =========================================================================== */
+
+/* Self-hosted variable fonts */
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  /* ---- Palette (brand DNA from the approved logo) ----------------------- */
+  --c-cream: #f8f4ec;          /* page background */
+  --c-cream-deep: #f1ebdd;     /* alternating section bg */
+  --c-ink: #2b2a27;            /* primary text */
+  --c-ink-soft: #57534a;       /* secondary text - >=4.6:1 on cream */
+  --c-sage: #82917a;           /* logo subline; decorative / large only */
+  --c-sage-light: #95a38d;     /* sage that clears AA (>=4.5:1) on dark ink */
+  --c-white: #ffffff;
+
+  /* Accent + secondary */
+  --c-pine: #3d4a3b;           /* THE accent: buttons, links, focus rings */
+  --c-pine-dark: #2c3a2b;      /* accent hover/active */
+  --c-rose: #c77d86;           /* secondary, celebration touches (decorative) */
+  --c-rose-deep: #a8505c;      /* rose for text/links - >=4.5:1 on cream */
+
+  /* Shelf washes - soft section backgrounds ONLY (never behind body text) */
+  --c-wash-blush: #f4d9de;
+  --c-wash-mint: #d8e6dd;
+  --c-wash-butter: #f3e6c4;
+
+  /* Lines / fields */
+  --c-line: #e5dccb;           /* hairline borders on cream */
+  --c-mat: #fcf9f2;            /* the cream "mat" behind each gallery photo */
+  --c-border-field: #8a7f6b;   /* form field borders - >=3:1 on white */
+  --c-placeholder: #6f665a;    /* placeholder text - >=4.5:1 */
+
+  /* ---- Type ------------------------------------------------------------- */
+  --font-display: 'Fraunces Variable', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', system-ui, -apple-system, sans-serif;
+
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-sm: 0.9375rem;   /* 15px */
+  --fs-base: 1.0625rem; /* 17px */
+  --fs-md: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --fs-lg: clamp(1.4rem, 1.2rem + 1vw, 1.95rem);
+  --fs-xl: clamp(1.85rem, 1.4rem + 2.2vw, 3rem);
+  --fs-2xl: clamp(2.4rem, 1.55rem + 3.7vw, 4.5rem);
+
+  /* ---- Spacing (4 / 8 base) --------------------------------------------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --sp-10: 8rem;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 14px 36px -16px rgba(43, 42, 39, 0.30);
+  --shadow-card: 0 10px 26px -16px rgba(43, 42, 39, 0.38);
+  --shadow-lift: 0 22px 48px -20px rgba(43, 42, 39, 0.45);
+
+  --maxw: 1180px;
+  --maxw-prose: 64ch;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--c-ink);
+  background: var(--c-cream);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  color: var(--c-ink);
+  margin: 0 0 var(--sp-4);
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 40, 'WONK' 0;
+}
+
+h1 {
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--fs-lg);
+}
+h4 {
+  font-size: var(--fs-md);
+}
+
+p {
+  margin: 0 0 var(--sp-4);
+}
+
+a {
+  color: var(--c-pine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--c-pine-dark);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+ul,
+ol {
+  margin: 0 0 var(--sp-4);
+  padding-left: 1.25em;
+}
+
+/* ---- Visible focus everywhere ------------------------------------------- */
+:focus-visible {
+  outline: 3px solid var(--c-pine);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---- Skip link ---------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: var(--sp-4);
+  top: -100px;
+  z-index: 200;
+  background: var(--c-ink);
+  color: var(--c-white);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: var(--sp-4);
+  color: var(--c-white);
+}
+
+/* ---- Layout helpers ----------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--sp-5);
+}
+@media (min-width: 768px) {
+  .container {
+    padding-inline: var(--sp-6);
+  }
+}
+
+.section {
+  padding-block: var(--sp-8);
+}
+@media (min-width: 768px) {
+  .section {
+    padding-block: var(--sp-9);
+  }
+}
+.section--cream-deep {
+  background: var(--c-cream-deep);
+}
+.section--blush {
+  background: var(--c-wash-blush);
+}
+.section--mint {
+  background: var(--c-wash-mint);
+}
+.section--butter {
+  background: var(--c-wash-butter);
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-pine);
+  margin: 0 0 var(--sp-3);
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: var(--fs-md);
+  color: var(--c-ink-soft);
+  max-width: var(--maxw-prose);
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  line-height: 1;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  padding: 1rem 1.75rem;
+  min-height: 48px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary = pine, reserved for the custom-order inquiry CTA */
+.btn--primary {
+  background: var(--c-pine);
+  color: var(--c-white);
+}
+.btn--primary:hover {
+  background: var(--c-pine-dark);
+  color: var(--c-white);
+}
+
+/* Secondary = outline ink */
+.btn--secondary {
+  background: transparent;
+  color: var(--c-ink);
+  border-color: var(--c-ink);
+}
+.btn--secondary:hover {
+  background: var(--c-ink);
+  color: var(--c-white);
+}
+
+/* On photo / dark overlay */
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--c-ink);
+}
+.btn--ghost:hover {
+  background: var(--c-white);
+  color: var(--c-ink);
+}
+
+/* ---- Cards / the cream-mat gallery rule --------------------------------- */
+.card {
+  background: var(--c-white);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+/* Every cake photo: consistent cream mat + uniform crop + grounding shadow.
+   This normalizes her inconsistent phone shots into one boutique display case. */
+.cake-mat {
+  background: var(--c-mat);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  box-shadow: var(--shadow-card);
+}
+.cake-mat img {
+  border-radius: var(--radius-sm);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 4 / 5;
+}
+
+.media-rounded {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sticky-header anchor offsets */
+:target {
+  scroll-margin-top: 96px;
+}
+#main {
+  scroll-margin-top: 5rem;
+}
+
+/* Mobile bottom room so the sticky action bar never covers content */
+@media (max-width: 879px) {
+  body {
+    padding-bottom: 72px;
+  }
+}
+
+/* ---- Scroll-reveal (progressive enhancement) ---------------------------- */
+/* Content is ALWAYS visible by default. Only when JS is on (html.js, set before
+   paint) do we hide-then-reveal, so no-JS users never lose content. */
+.reveal {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+html.js .reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal:not(.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="J.V. Creations">
+  <rect width="32" height="32" rx="7" fill="#3d4a3b"/>
+  <!-- simple cake on a stand mark -->
+  <g fill="none" stroke="#f8f4ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 17 h12 v4 a2 2 0 0 1 -2 2 h-8 a2 2 0 0 1 -2 -2 z"/>
+    <path d="M12 17 v-3 h8 v3"/>
+    <path d="M16 11 v3"/>
+    <circle cx="16" cy="10" r="1.1" fill="#f4d9de" stroke="none"/>
+    <path d="M8 23 h16"/>
+    <path d="M16 23 v3"/>
+    <path d="M12 26 h8"/>
+  </g>
+</svg>
